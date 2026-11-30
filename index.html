@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SW &amp; Ferie" />
+  <title>Smartworking &amp; Ferie Tracker</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263244;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ea580c;
+      --accent-bright: #f97316;
+      --accent-soft: rgba(234, 88, 12, 0.24);
+      --accent-border: #fb923c;
+      --accent-text: #fdba74;
+      --ferie: #1d4ed8;
+      --ferie-bright: #3b82f6;
+      --ferie-soft: rgba(29, 78, 216, 0.34);
+      --ferie-border: #93c5fd;
+      --ferie-text: #bfdbfe;
+      --selected-ring: #f8fafc;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --holiday-bg: rgba(245, 158, 11, 0.14);
+      --holiday-border: #eab308;
+      --holiday-text: #fde047;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(28px, calc(18px + env(safe-area-inset-bottom)))
+        max(10px, env(safe-area-inset-left));
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .top-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 720px) {
+      .top-bar {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 24px;
+        gap: 12px;
+      }
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    @media (min-width: 720px) {
+      .brand h1 {
+        font-size: 1.3rem;
+      }
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    @media (min-width: 720px) {
+      .brand p {
+        font-size: 0.84rem;
+      }
+    }
+
+    .month-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    @media (min-width: 720px) {
+      .month-controls {
+        justify-content: flex-end;
+        gap: 8px;
+      }
+    }
+
+    .month-title {
+      flex: 1;
+      min-width: 112px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-transform: capitalize;
+    }
+
+    @media (min-width: 720px) {
+      .month-title {
+        font-size: 1rem;
+        min-width: 130px;
+      }
+    }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      min-height: 38px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 720px) {
+      button {
+        padding: 9px 12px;
+        font-size: 0.85rem;
+      }
+    }
+
+    button:hover {
+      background: #2b3a52;
+      border-color: #475569;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent-border);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: var(--accent-bright);
+      border-color: var(--accent-text);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .kpis {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+      }
+    }
+
+    /* Ultima card su schermi stretti centrata su 2 colonne se dispari */
+    .kpis .kpi:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    @media (min-width: 640px) {
+      .kpis .kpi:last-child:nth-child(odd) {
+        grid-column: auto;
+      }
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    @media (min-width: 640px) {
+      .kpi {
+        padding: 13px 14px;
+        gap: 4px;
+      }
+    }
+
+    .kpi .label {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    @media (min-width: 640px) {
+      .kpi .label {
+        font-size: 0.78rem;
+      }
+    }
+
+    .kpi .value {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--accent-text);
+    }
+
+    @media (min-width: 640px) {
+      .kpi .value {
+        font-size: 1.32rem;
+      }
+    }
+
+    .kpi.kpi-ferie .value {
+      color: var(--ferie-text);
+    }
+
+    .kpi .sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    @media (min-width: 640px) {
+      .kpi .sub {
+        font-size: 0.74rem;
+      }
+    }
+
+    .kpi.is-over {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .kpi.is-over .value {
+      color: #fca5a5;
+    }
+
+    .kpi.is-full {
+      border-color: var(--warn);
+      background: rgba(245, 158, 11, 0.07);
+    }
+
+    .kpi.is-full .value {
+      color: #fcd34d;
+    }
+
+    .alert-banner {
+      display: none;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .alert-banner.show {
+      display: block;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1.6fr 1fr;
+        gap: 18px;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      min-width: 0;
+    }
+
+    @media (min-width: 600px) {
+      .panel {
+        padding: 18px;
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 10px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 540px) {
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 0.76rem;
+      }
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .swatch-sw {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+    }
+
+    .swatch-ferie {
+      background: var(--ferie-soft);
+      border: 1px solid var(--ferie-border);
+    }
+
+    .swatch-holiday {
+      background: var(--holiday-bg);
+      border: 1px solid var(--holiday-border);
+    }
+
+    .swatch-selected {
+      background: var(--surface-2);
+      border: 2px solid var(--selected-ring);
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+      margin-bottom: 5px;
+      text-align: center;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    @media (min-width: 500px) {
+      .weekdays {
+        gap: 6px;
+        font-size: 0.75rem;
+      }
+    }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+    }
+
+    @media (min-width: 500px) {
+      .days {
+        gap: 6px;
+      }
+    }
+
+    .day {
+      min-height: 58px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      min-width: 0;
+      overflow: hidden;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.1s;
+    }
+
+    @media (min-width: 600px) {
+      .day {
+        min-height: 78px;
+        border-radius: 11px;
+        padding: 8px;
+        gap: 4px;
+      }
+    }
+
+    .day:hover:not(.empty):not(.weekend) {
+      border-color: var(--accent-border);
+      transform: translateY(-1px);
+    }
+
+    .day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .day.weekend {
+      background: #0d1424;
+      border-color: #182235;
+      color: #475569;
+      cursor: default;
+    }
+
+    .day.holiday {
+      background: var(--holiday-bg);
+      border-color: var(--holiday-border);
+    }
+
+    .day.today:not(.weekend) {
+      box-shadow: inset 0 0 0 1px var(--success);
+    }
+
+    .day.sw-active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .day.ferie-active {
+      background: var(--ferie-soft);
+      border-color: var(--ferie-border);
+    }
+
+    .day.holiday.sw-active {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.2), rgba(234, 88, 12, 0.28));
+      border-color: var(--accent-border);
+    }
+
+    .day.holiday.ferie-active {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.2), rgba(29, 78, 216, 0.36));
+      border-color: var(--ferie-border);
+    }
+
+    .day.sw-active.rule-exceeded {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .day.selected:not(.weekend):not(.empty) {
+      box-shadow: 0 0 0 2px var(--selected-ring);
+      border-color: var(--selected-ring);
+    }
+
+    .day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      gap: 2px;
+    }
+
+    @media (min-width: 600px) {
+      .day-top {
+        font-size: 0.9rem;
+      }
+    }
+
+    .note-indicator {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent-text);
+      flex-shrink: 0;
+    }
+
+    .day.ferie-active .note-indicator {
+      background: var(--ferie-text);
+    }
+
+    .holiday-name {
+      font-size: 0.54rem;
+      font-weight: 700;
+      color: var(--holiday-text);
+      line-height: 1.05;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 600px) {
+      .holiday-name {
+        font-size: 0.68rem;
+        line-height: 1.1;
+      }
+    }
+
+    .day-pill {
+      font-size: 0.58rem;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 999px;
+      background: var(--accent);
+      border: 1px solid var(--accent-border);
+      color: #ffffff;
+      align-self: flex-start;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .day.ferie-active .day-pill {
+      background: var(--ferie);
+      border: 1px solid var(--ferie-border);
+      color: #ffffff;
+    }
+
+    @media (min-width: 600px) {
+      .day-pill {
+        font-size: 0.68rem;
+        padding: 2px 6px;
+      }
+    }
+
+    .day.rule-exceeded .day-pill {
+      background: var(--danger);
+      border-color: #fca5a5;
+      color: #fff;
+    }
+
+    .day-note-dot {
+      font-size: 0.56rem;
+      color: var(--accent-text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .day.ferie-active .day-note-dot {
+      color: var(--ferie-text);
+    }
+
+    @media (min-width: 600px) {
+      .day-note-dot {
+        font-size: 0.7rem;
+      }
+    }
+
+    .selected-editor {
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .selected-editor {
+        margin-top: 12px;
+        padding: 12px;
+        gap: 9px;
+      }
+    }
+
+    .selected-editor-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    @media (min-width: 560px) {
+      .selected-editor-head {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+      }
+    }
+
+    .selected-date-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .selected-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .note-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .note-box {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .note-box input {
+      flex: 1;
+      width: 100%;
+      min-height: 42px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .note-box input {
+        font-size: 0.88rem;
+      }
+    }
+
+    .note-box input:focus {
+      outline: none;
+      border-color: var(--accent-border);
+    }
+
+    .note-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .note-actions button {
+      flex: 1;
+    }
+
+    @media (min-width: 560px) {
+      .note-actions button {
+        flex: 0 0 auto;
+      }
+    }
+
+    .option-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .option-row label {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      line-height: 1.35;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .option-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      flex-shrink: 0;
+      accent-color: var(--accent-bright);
+    }
+
+    .sw-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 2px;
+    }
+
+    .sw-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sw-item.is-sw {
+      border-color: rgba(251, 146, 60, 0.55);
+      background: rgba(234, 88, 12, 0.12);
+    }
+
+    .sw-item.is-ferie {
+      border-color: var(--ferie-border);
+      background: var(--ferie-soft);
+    }
+
+    .sw-item.is-selected {
+      box-shadow: inset 0 0 0 1px var(--selected-ring);
+    }
+
+    .sw-item.is-alert {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .sw-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .sw-item-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sw-item-date {
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--accent-text);
+    }
+
+    .sw-item.is-ferie .sw-item-date {
+      color: var(--ferie-text);
+    }
+
+    .badge-tag {
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .badge-sw {
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent-border);
+    }
+
+    .badge-ferie {
+      background: var(--ferie);
+      color: #ffffff;
+      border: 1px solid var(--ferie-border);
+    }
+
+    .sw-item-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sw-item-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-sm {
+      padding: 6px 9px;
+      min-height: 34px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .footer-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (min-width: 480px) {
+      .footer-actions {
+        display: flex;
+        flex-wrap: wrap;
+        margin-top: 14px;
+        padding-top: 14px;
+      }
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 18px 8px;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: max(16px, calc(12px + env(safe-area-inset-bottom)));
+      margin: 0 auto;
+      background: var(--success);
+      color: #03261b;
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-align: center;
+      padding: 11px 16px;
+      border-radius: 12px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: 0.2s;
+      pointer-events: none;
+      z-index: 60;
+      max-width: 420px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.warn {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div class="brand">
+        <h1>Smartworking &amp; Ferie Tracker</h1>
+        <p>1° click: <strong>SW</strong> (arancione) · 2° click: <strong>Ferie</strong> (blu) · 3° click: <strong>pulisce</strong> · Max <strong>10 SW</strong>/mese</p>
+      </div>
+      <div class="month-controls">
+        <button id="prevBtn" type="button" aria-label="Mese precedente">&larr;</button>
+        <div class="month-title" id="monthTitle"></div>
+        <button id="nextBtn" type="button" aria-label="Mese successivo">&rarr;</button>
+        <button id="todayBtn" type="button">Oggi</button>
+      </div>
+    </div>
+
+    <div class="alert-banner" id="alertBanner" role="alert"></div>
+
+    <div class="kpis">
+      <div class="kpi" id="kpiMonthCard">
+        <span class="label">SW nel mese</span>
+        <span class="value" id="kpiMonth">0 / 10</span>
+        <span class="sub" id="kpiMonthSub">0 giorni residui</span>
+      </div>
+      <div class="kpi kpi-ferie" id="kpiFerieCard">
+        <span class="label">Ferie nel mese</span>
+        <span class="value" id="kpiFerie">0</span>
+        <span class="sub" id="kpiFerieYear">0 giorni nell'anno</span>
+      </div>
+      <div class="kpi" id="kpiMonCard">
+        <span class="label">Lunedì SW</span>
+        <span class="value" id="kpiMon">0 / 2</span>
+        <span class="sub" id="kpiMonSub">Max 2 lunedì</span>
+      </div>
+      <div class="kpi" id="kpiFriCard">
+        <span class="label">Venerdì SW</span>
+        <span class="value" id="kpiFri">0 / 2</span>
+        <span class="sub" id="kpiFriSub">Max 2 venerdì</span>
+      </div>
+      <div class="kpi">
+        <span class="label">Totale SW anno</span>
+        <span class="value" id="kpiYear">0</span>
+        <span class="sub" id="kpiYearLabel">Anno corrente</span>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Calendario</h2>
+          <button class="btn-sm" id="clearMonthBtn" type="button">Svuota mese</button>
+        </div>
+
+        <div class="legend">
+          <span class="legend-item"><span class="legend-swatch swatch-sw"></span>SW (1° click)</span>
+          <span class="legend-item"><span class="legend-swatch swatch-ferie"></span>Ferie (2° click)</span>
+          <span class="legend-item"><span class="legend-swatch swatch-holiday"></span>Festività</span>
+          <span class="legend-item"><span class="legend-swatch swatch-selected"></span>Selezionato</span>
+        </div>
+
+        <div class="weekdays">
+          <div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div>Dom</div>
+        </div>
+        <div class="days" id="daysGrid"></div>
+
+        <div class="selected-editor">
+          <div class="selected-editor-head">
+            <span class="selected-date-label" id="selectedDateLabel">Nessun giorno selezionato</span>
+            <span class="selected-hint" id="selectedHint">1° click: SW · 2° click: Ferie · 3° click: pulisce</span>
+          </div>
+          <div class="note-box">
+            <input type="text" id="noteInput" placeholder="Scrivi una nota per il giorno selezionato..." maxlength="80" disabled />
+            <div class="note-actions">
+              <button class="btn-accent" id="saveNoteBtn" type="button" disabled>Salva nota</button>
+              <button class="btn-danger" id="clearSelectedBtn" type="button" disabled>Pulisci</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="option-row">
+          <label>
+            <input type="checkbox" id="excludeHolidaysStats" checked />
+            Escludi i festivi dal calcolo feriali
+          </label>
+          <button class="btn-sm" id="copyDatesBtn" type="button">Copia date</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Giorni segnati nel mese</h2>
+          <span id="listCount" style="font-size: 0.8rem; color: var(--muted);">0 giorni</span>
+        </div>
+
+        <div class="sw-list" id="swList"></div>
+
+        <div class="footer-actions">
+          <button class="btn-sm" id="exportIcsBtn" type="button">Esporta .ICS</button>
+          <button class="btn-sm" id="exportCsvBtn" type="button">Esporta CSV</button>
+          <button class="btn-sm" id="exportJsonBtn" type="button">Backup JSON</button>
+          <button class="btn-sm" id="importJsonBtn" type="button">Ripristina JSON</button>
+          <input type="file" id="jsonFileInput" accept="application/json,.json" style="display:none" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Salvato</div>
+
+  <script>
+    const STORAGE_KEY = 'smartworking_days_v1';
+    const MAX_MONTH_DAYS = 10;
+    const MAX_MONDAYS = 2;
+    const MAX_FRIDAYS = 2;
+
+    const now = new Date();
+    let viewYear = now.getFullYear();
+    let viewMonth = now.getMonth();
+    let selectedIso = null;
+
+    function normalizeEntry(rawEntry) {
+      if (!rawEntry) return null;
+      if (typeof rawEntry === 'string') {
+        return { type: 'sw', note: rawEntry };
+      }
+      const type = rawEntry.type === 'ferie' ? 'ferie' : 'sw';
+      const note = typeof rawEntry.note === 'string' ? rawEntry.note : '';
+      return { type, note };
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+          return {};
+        }
+        const cleaned = {};
+        for (const [k, v] of Object.entries(parsed)) {
+          const norm = normalizeEntry(v);
+          if (norm) cleaned[k] = norm;
+        }
+        return cleaned;
+      } catch {
+        return {};
+      }
+    }
+
+    function saveStore(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function toIsoDate(year, month, day) {
+      return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function isoToCompactDate(iso) {
+      return iso.replace(/-/g, '');
+    }
+
+    function nextDayIso(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + 1);
+      return toIsoDate(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    }
+
+    function escapeIcsText(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/;/g, '\\;')
+        .replace(/,/g, '\\,')
+        .replace(/\r?\n/g, '\\n');
+    }
+
+    function buildOutlookIcs(entriesList, holidaysMap) {
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Smartworking & Ferie Tracker//Outlook Export//IT',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'X-WR-CALNAME:Smartworking & Ferie',
+        'X-WR-TIMEZONE:Europe/Rome'
+      ];
+
+      for (const { iso, entry } of entriesList) {
+        const isFerie = entry.type === 'ferie';
+        const baseTitle = isFerie ? 'Ferie' : 'Smartworking';
+        const cleanNote = (entry.note || '').trim();
+        const holidayName = holidaysMap.get(iso) || '';
+
+        const summary = cleanNote ? `${baseTitle} - ${cleanNote}` : baseTitle;
+        const descParts = [`Tipo: ${baseTitle}`];
+        if (cleanNote) descParts.push(`Nota: ${cleanNote}`);
+        if (holidayName) descParts.push(`Festività: ${holidayName}`);
+
+        const dtStart = isoToCompactDate(iso);
+        const dtEnd = isoToCompactDate(nextDayIso(iso));
+        const uid = `${iso}-${entry.type}@sw-ferie-tracker.local`;
+
+        lines.push(
+          'BEGIN:VEVENT',
+          `UID:${escapeIcsText(uid)}`,
+          `DTSTAMP:${stamp}`,
+          `DTSTART;VALUE=DATE:${dtStart}`,
+          `DTEND;VALUE=DATE:${dtEnd}`,
+          `SUMMARY:${escapeIcsText(summary)}`,
+          `DESCRIPTION:${escapeIcsText(descParts.join(' | '))}`,
+          `CATEGORIES:${escapeIcsText(baseTitle)}`,
+          'TRANSP:OPAQUE',
+          'END:VEVENT'
+        );
+      }
+
+      lines.push('END:VCALENDAR');
+      return lines.join('\r\n');
+    }
+
+    function getDayOfWeekFromIso(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d).getDay();
+    }
+
+    function formatItalianDate(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('it-IT', {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+
+    function getEasterDate(year) {
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(year, month, day);
+    }
+
+    function getItalianHolidays(year) {
+      const map = new Map();
+      const fixed = [
+        [0, 1, 'Capodanno'],
+        [0, 6, 'Epifania'],
+        [3, 25, 'Liberazione'],
+        [4, 1, 'Festa Lavoratori'],
+        [5, 2, 'Repubblica'],
+        [7, 15, 'Ferragosto'],
+        [10, 1, 'Ognissanti'],
+        [11, 8, 'Immacolata'],
+        [11, 25, 'Natale'],
+        [11, 26, 'Santo Stefano']
+      ];
+
+      for (const [m, d, name] of fixed) {
+        map.set(toIsoDate(year, m, d), name);
+      }
+
+      const easter = getEasterDate(year);
+      const easterMonday = new Date(year, easter.getMonth(), easter.getDate() + 1);
+      map.set(toIsoDate(year, easter.getMonth(), easter.getDate()), 'Pasqua');
+      map.set(toIsoDate(year, easterMonday.getMonth(), easterMonday.getDate()), 'Pasquetta');
+
+      return map;
+    }
+
+    function showToast(msg, isWarn = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.toggle('warn', isWarn);
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function copyToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch {
+        showToast('Impossibile copiare automaticamente', true);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function evaluateMonthSwRules(swKeys) {
+      const mondays = swKeys.filter(k => getDayOfWeekFromIso(k) === 1);
+      const fridays = swKeys.filter(k => getDayOfWeekFromIso(k) === 5);
+
+      const overTotal = swKeys.length > MAX_MONTH_DAYS;
+      const overMondays = mondays.length > MAX_MONDAYS;
+      const overFridays = fridays.length > MAX_FRIDAYS;
+
+      const messages = [];
+      if (overTotal) {
+        messages.push(`Superato il limite mensile: ${swKeys.length}/${MAX_MONTH_DAYS} giorni SW.`);
+      }
+      if (overMondays) {
+        messages.push(`Superato il limite lunedì: ${mondays.length}/${MAX_MONDAYS} lunedì SW.`);
+      }
+      if (overFridays) {
+        messages.push(`Superato il limite venerdì: ${fridays.length}/${MAX_FRIDAYS} venerdì SW.`);
+      }
+
+      const flaggedDates = new Set();
+      if (overMondays) mondays.forEach(d => flaggedDates.add(d));
+      if (overFridays) fridays.forEach(d => flaggedDates.add(d));
+      if (overTotal) {
+        swKeys.slice(MAX_MONTH_DAYS).forEach(d => flaggedDates.add(d));
+      }
+
+      return {
+        total: swKeys.length,
+        mondaysCount: mondays.length,
+        fridaysCount: fridays.length,
+        messages,
+        flaggedDates
+      };
+    }
+
+    function setSwWithCheck(iso, note = '') {
+      const store = loadStore();
+      const monthPrefix = iso.slice(0, 7) + '-';
+      const currentMonthSwKeys = Object.keys(store).filter(
+        k => k.startsWith(monthPrefix) && store[k].type === 'sw' && k !== iso
+      );
+      const dow = getDayOfWeekFromIso(iso);
+      const currentMondays = currentMonthSwKeys.filter(k => getDayOfWeekFromIso(k) === 1).length;
+      const currentFridays = currentMonthSwKeys.filter(k => getDayOfWeekFromIso(k) === 5).length;
+
+      const warnings = [];
+      if (currentMonthSwKeys.length + 1 > MAX_MONTH_DAYS) {
+        warnings.push(`superi i ${MAX_MONTH_DAYS} giorni/mese`);
+      }
+      if (dow === 1 && currentMondays + 1 > MAX_MONDAYS) {
+        warnings.push(`superi i ${MAX_MONDAYS} lunedì/mese`);
+      }
+      if (dow === 5 && currentFridays + 1 > MAX_FRIDAYS) {
+        warnings.push(`superi i ${MAX_FRIDAYS} venerdì/mese`);
+      }
+
+      store[iso] = { type: 'sw', note };
+      saveStore(store);
+
+      if (warnings.length > 0) {
+        showToast(`Attenzione (${iso}): ${warnings.join(' e ')}!`, true);
+      } else {
+        showToast(`Smartworking inserito per il ${iso}`);
+      }
+    }
+
+    function setFerieEntry(iso, note = '') {
+      const store = loadStore();
+      store[iso] = { type: 'ferie', note };
+      saveStore(store);
+      showToast(`Ferie inserite per il ${iso}`);
+    }
+
+    function clearDayEntry(iso) {
+      const store = loadStore();
+      if (!store[iso]) return;
+      delete store[iso];
+      saveStore(store);
+      showToast(`Casella pulita per il ${iso}`);
+    }
+
+    // 1° click: Smartworking | 2° click: Ferie | 3° click: pulisce la casella
+    function onCalendarDayClick(iso) {
+      const store = loadStore();
+      const existing = store[iso];
+      selectedIso = iso;
+
+      if (!existing) {
+        setSwWithCheck(iso, '');
+      } else if (existing.type === 'sw') {
+        setFerieEntry(iso, existing.note || '');
+      } else {
+        clearDayEntry(iso);
+      }
+
+      render();
+    }
+
+    function selectDay(iso, focusInput = false) {
+      selectedIso = iso;
+      render();
+      if (focusInput) {
+        const input = document.getElementById('noteInput');
+        input.focus();
+      }
+    }
+
+    function saveNoteForSelected() {
+      if (!selectedIso) return;
+      const store = loadStore();
+      const noteText = document.getElementById('noteInput').value.trim();
+      const existing = store[selectedIso];
+
+      if (!existing) {
+        setSwWithCheck(selectedIso, noteText);
+      } else {
+        store[selectedIso] = { type: existing.type, note: noteText };
+        saveStore(store);
+        showToast(noteText ? `Nota salvata per ${selectedIso}` : `Nota rimossa per ${selectedIso}`);
+      }
+      render();
+    }
+
+    function updateSelectedEditor(store) {
+      const labelEl = document.getElementById('selectedDateLabel');
+      const hintEl = document.getElementById('selectedHint');
+      const noteInput = document.getElementById('noteInput');
+      const saveBtn = document.getElementById('saveNoteBtn');
+      const clearBtn = document.getElementById('clearSelectedBtn');
+
+      const monthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-`;
+      if (selectedIso && !selectedIso.startsWith(monthPrefix)) {
+        selectedIso = null;
+      }
+
+      if (!selectedIso) {
+        labelEl.textContent = 'Nessun giorno selezionato';
+        hintEl.textContent = '1° click: SW · 2° click: Ferie · 3° click: pulisce';
+        noteInput.value = '';
+        noteInput.disabled = true;
+        saveBtn.disabled = true;
+        clearBtn.disabled = true;
+        return;
+      }
+
+      const entry = store[selectedIso];
+      labelEl.textContent = `Giorno selezionato: ${formatItalianDate(selectedIso)}`;
+      noteInput.disabled = false;
+      saveBtn.disabled = false;
+
+      if (entry) {
+        const statoTxt = entry.type === 'ferie' ? 'Ferie (clicca ancora per pulire)' : 'Smartworking (clicca per Ferie)';
+        hintEl.textContent = `Stato: ${statoTxt}`;
+        noteInput.value = entry.note || '';
+        clearBtn.disabled = false;
+      } else {
+        hintEl.textContent = 'Casella libera (clicca per Smartworking)';
+        noteInput.value = '';
+        clearBtn.disabled = true;
+      }
+    }
+
+    function applyKpiCardState(cardEl, count, max) {
+      cardEl.classList.remove('is-over', 'is-full');
+      if (count > max) {
+        cardEl.classList.add('is-over');
+      } else if (count === max) {
+        cardEl.classList.add('is-full');
+      }
+    }
+
+    function render() {
+      const store = loadStore();
+      const allKeys = Object.keys(store).sort();
+      const holidays = getItalianHolidays(viewYear);
+      const excludeHolidays = document.getElementById('excludeHolidaysStats').checked;
+
+      const monthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-`;
+      const yearPrefix = `${viewYear}-`;
+
+      const monthKeys = allKeys.filter(k => k.startsWith(monthPrefix));
+      const monthSwKeys = monthKeys.filter(k => store[k].type === 'sw');
+      const monthFerieKeys = monthKeys.filter(k => store[k].type === 'ferie');
+
+      const yearKeys = allKeys.filter(k => k.startsWith(yearPrefix));
+      const yearSwKeys = yearKeys.filter(k => store[k].type === 'sw');
+      const yearFerieKeys = yearKeys.filter(k => store[k].type === 'ferie');
+
+      const rules = evaluateMonthSwRules(monthSwKeys);
+
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      let workingDaysInMonth = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = toIsoDate(viewYear, viewMonth, d);
+        const dow = getDayOfWeekFromIso(iso);
+        const isWeekend = dow === 0 || dow === 6;
+        const isHoliday = holidays.has(iso);
+        if (!isWeekend && !(excludeHolidays && isHoliday)) {
+          workingDaysInMonth++;
+        }
+      }
+
+      document.getElementById('monthTitle').textContent =
+        new Date(viewYear, viewMonth, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+
+      document.getElementById('kpiMonth').textContent = `${rules.total} / ${MAX_MONTH_DAYS}`;
+      const remaining = MAX_MONTH_DAYS - rules.total;
+      const pct = workingDaysInMonth > 0 ? Math.round((rules.total / workingDaysInMonth) * 100) : 0;
+      document.getElementById('kpiMonthSub').textContent =
+        remaining >= 0
+          ? `${remaining} residui · ${pct}% feriali`
+          : `${Math.abs(remaining)} oltre il limite`;
+
+      document.getElementById('kpiFerie').textContent = String(monthFerieKeys.length);
+      document.getElementById('kpiFerieYear').textContent =
+        `${yearFerieKeys.length} ${yearFerieKeys.length === 1 ? 'giorno' : 'giorni'} nel ${viewYear}`;
+
+      document.getElementById('kpiMon').textContent = `${rules.mondaysCount} / ${MAX_MONDAYS}`;
+      document.getElementById('kpiMonSub').textContent =
+        rules.mondaysCount > MAX_MONDAYS ? 'Limite lunedì superato' : `${Math.max(0, MAX_MONDAYS - rules.mondaysCount)} residui`;
+
+      document.getElementById('kpiFri').textContent = `${rules.fridaysCount} / ${MAX_FRIDAYS}`;
+      document.getElementById('kpiFriSub').textContent =
+        rules.fridaysCount > MAX_FRIDAYS ? 'Limite venerdì superato' : `${Math.max(0, MAX_FRIDAYS - rules.fridaysCount)} residui`;
+
+      document.getElementById('kpiYear').textContent = String(yearSwKeys.length);
+      document.getElementById('kpiYearLabel').textContent = `Anno ${viewYear}`;
+
+      applyKpiCardState(document.getElementById('kpiMonthCard'), rules.total, MAX_MONTH_DAYS);
+      applyKpiCardState(document.getElementById('kpiMonCard'), rules.mondaysCount, MAX_MONDAYS);
+      applyKpiCardState(document.getElementById('kpiFriCard'), rules.fridaysCount, MAX_FRIDAYS);
+
+      const banner = document.getElementById('alertBanner');
+      if (rules.messages.length > 0) {
+        banner.textContent = `⚠️ ${rules.messages.join(' ')}`;
+        banner.classList.add('show');
+      } else {
+        banner.textContent = '';
+        banner.classList.remove('show');
+      }
+
+      updateSelectedEditor(store);
+
+      const grid = document.getElementById('daysGrid');
+      grid.innerHTML = '';
+
+      const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+      const offset = firstDow === 0 ? 6 : firstDow - 1;
+
+      for (let i = 0; i < offset; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'day empty';
+        grid.appendChild(empty);
+      }
+
+      const todayIso = toIsoDate(now.getFullYear(), now.getMonth(), now.getDate());
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(viewYear, viewMonth, d);
+        const dow = dt.getDay();
+        const isWeekend = dow === 0 || dow === 6;
+        const iso = toIsoDate(viewYear, viewMonth, d);
+        const holidayName = holidays.get(iso);
+        const isHoliday = Boolean(holidayName);
+        const entry = store[iso];
+        const isSw = entry && entry.type === 'sw';
+        const isFerie = entry && entry.type === 'ferie';
+        const isFlagged = isSw && rules.flaggedDates.has(iso);
+
+        const cell = document.createElement('div');
+        cell.className = 'day';
+        if (isWeekend) cell.classList.add('weekend');
+        if (isHoliday) cell.classList.add('holiday');
+        if (iso === todayIso) cell.classList.add('today');
+        if (iso === selectedIso && !isWeekend) cell.classList.add('selected');
+        if (isSw && !isWeekend) {
+          cell.classList.add('sw-active');
+          if (isFlagged) cell.classList.add('rule-exceeded');
+        } else if (isFerie && !isWeekend) {
+          cell.classList.add('ferie-active');
+        }
+
+        const top = document.createElement('div');
+        top.className = 'day-top';
+
+        const numSpan = document.createElement('span');
+        numSpan.textContent = String(d);
+        top.appendChild(numSpan);
+
+        if (entry?.note && !isWeekend) {
+          const dot = document.createElement('span');
+          dot.className = 'note-indicator';
+          dot.title = entry.note;
+          top.appendChild(dot);
+        }
+
+        cell.appendChild(top);
+
+        if (isHoliday) {
+          const hEl = document.createElement('span');
+          hEl.className = 'holiday-name';
+          hEl.textContent = holidayName;
+          hEl.title = holidayName;
+          cell.appendChild(hEl);
+        }
+
+        if (isWeekend && !isHoliday) {
+          const sub = document.createElement('span');
+          sub.style.fontSize = '0.62rem';
+          sub.textContent = dow === 6 ? 'Sab' : 'Dom';
+          cell.appendChild(sub);
+        } else if (entry) {
+          const pill = document.createElement('span');
+          pill.className = 'day-pill';
+          if (isFerie) {
+            pill.textContent = 'Ferie';
+          } else {
+            pill.textContent = isFlagged ? 'SW !' : 'SW';
+          }
+          cell.appendChild(pill);
+
+          if (entry.note) {
+            const noteEl = document.createElement('span');
+            noteEl.className = 'day-note-dot';
+            noteEl.textContent = entry.note;
+            noteEl.title = entry.note;
+            cell.appendChild(noteEl);
+          }
+        }
+
+        if (!isWeekend) {
+          cell.addEventListener('click', () => onCalendarDayClick(iso));
+        }
+
+        grid.appendChild(cell);
+      }
+
+      const listEl = document.getElementById('swList');
+      listEl.innerHTML = '';
+      document.getElementById('listCount').textContent =
+        `${monthSwKeys.length} SW · ${monthFerieKeys.length} Ferie`;
+
+      if (monthKeys.length === 0) {
+        const emptyList = document.createElement('div');
+        emptyList.className = 'empty-state';
+        emptyList.textContent = 'Nessun giorno di Smartworking o Ferie segnato in questo mese.';
+        listEl.appendChild(emptyList);
+      } else {
+        for (const iso of monthKeys) {
+          const entry = store[iso];
+          const isFerie = entry.type === 'ferie';
+          const isFlagged = !isFerie && rules.flaggedDates.has(iso);
+          const hName = holidays.get(iso);
+
+          const item = document.createElement('div');
+          item.className = 'sw-item'
+            + (!isFerie ? ' is-sw' : '')
+            + (isFerie ? ' is-ferie' : '')
+            + (isFlagged ? ' is-alert' : '')
+            + (iso === selectedIso ? ' is-selected' : '');
+
+          const info = document.createElement('div');
+          info.className = 'sw-item-info';
+          info.addEventListener('click', () => selectDay(iso, true));
+
+          const headRow = document.createElement('div');
+          headRow.className = 'sw-item-head';
+
+          const dateSpan = document.createElement('span');
+          dateSpan.className = 'sw-item-date';
+          dateSpan.textContent = formatItalianDate(iso) + (isFlagged ? ' · Limite' : '');
+          headRow.appendChild(dateSpan);
+
+          const badge = document.createElement('span');
+          badge.className = 'badge-tag ' + (isFerie ? 'badge-ferie' : 'badge-sw');
+          badge.textContent = isFerie ? 'Ferie' : 'SW';
+          headRow.appendChild(badge);
+
+          info.appendChild(headRow);
+
+          const details = [];
+          if (hName) details.push(`Festivo: ${hName}`);
+          if (entry?.note) details.push(entry.note);
+          if (details.length) {
+            const noteSpan = document.createElement('span');
+            noteSpan.className = 'sw-item-note';
+            noteSpan.textContent = details.join(' · ');
+            info.appendChild(noteSpan);
+          }
+
+          const btns = document.createElement('div');
+          btns.className = 'sw-item-btns';
+
+          const noteBtn = document.createElement('button');
+          noteBtn.type = 'button';
+          noteBtn.className = 'btn-sm';
+          noteBtn.textContent = entry?.note ? 'Modifica' : 'Nota';
+          noteBtn.addEventListener('click', () => selectDay(iso, true));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-sm btn-danger';
+          delBtn.textContent = 'Pulisci';
+          delBtn.addEventListener('click', () => {
+            clearDayEntry(iso);
+            if (selectedIso === iso) selectedIso = null;
+            render();
+          });
+
+          btns.appendChild(noteBtn);
+          btns.appendChild(delBtn);
+
+          item.appendChild(info);
+          item.appendChild(btns);
+          listEl.appendChild(item);
+        }
+      }
+    }
+
+    document.getElementById('saveNoteBtn').addEventListener('click', saveNoteForSelected);
+
+    document.getElementById('noteInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        saveNoteForSelected();
+      }
+    });
+
+    document.getElementById('clearSelectedBtn').addEventListener('click', () => {
+      if (!selectedIso) return;
+      clearDayEntry(selectedIso);
+      render();
+    });
+
+    document.getElementById('excludeHolidaysStats').addEventListener('change', render);
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      viewMonth--;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear--;
+      }
+      render();
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      viewMonth++;
+      if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear++;
+      }
+      render();
+    });
+
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      selectedIso = toIsoDate(now.getFullYear(), now.getMonth(), now.getDate());
+      render();
+    });
+
+    document.getElementById('clearMonthBtn').addEventListener('click', () => {
+      const store = loadStore();
+      const prefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-`;
+      for (const k of Object.keys(store)) {
+        if (k.startsWith(prefix)) delete store[k];
+      }
+      selectedIso = null;
+      saveStore(store);
+      render();
+      showToast('Mese svuotato');
+    });
+
+    document.getElementById('copyDatesBtn').addEventListener('click', () => {
+      const store = loadStore();
+      const prefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-`;
+      const dates = Object.keys(store).filter(k => k.startsWith(prefix)).sort();
+      if (!dates.length) {
+        showToast('Nessuna data da copiare');
+        return;
+      }
+      const formatted = dates.map(d => `${d} (${store[d].type === 'ferie' ? 'Ferie' : 'SW'})`);
+      copyToClipboard(formatted.join(', '), 'Date copiate negli appunti');
+    });
+
+    document.getElementById('exportIcsBtn').addEventListener('click', () => {
+      const store = loadStore();
+      const allKeys = Object.keys(store).sort();
+      if (!allKeys.length) {
+        showToast('Nessun dato da esportare in Outlook');
+        return;
+      }
+
+      const monthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-`;
+      const monthKeys = allKeys.filter(k => k.startsWith(monthPrefix));
+      const keysToExport = monthKeys.length > 0 ? monthKeys : allKeys;
+
+      const holidays = getItalianHolidays(viewYear);
+      const entriesList = keysToExport.map(iso => ({ iso, entry: store[iso] }));
+      const icsContent = buildOutlookIcs(entriesList, holidays);
+
+      const fileSuffix = monthKeys.length > 0
+        ? `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`
+        : `${viewYear}`;
+
+      triggerDownload(
+        new Blob([icsContent], { type: 'text/calendar;charset=utf-8;' }),
+        `smartworking_ferie_${fileSuffix}.ics`
+      );
+      showToast(`File .ICS esportato (${keysToExport.length} giorni)`);
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const store = loadStore();
+      const keys = Object.keys(store).sort();
+      if (!keys.length) {
+        showToast('Nessun dato da esportare');
+        return;
+      }
+      const rows = ['Data,Tipo,Nota'];
+      for (const iso of keys) {
+        const tipo = store[iso]?.type === 'ferie' ? 'Ferie' : 'SW';
+        const safeNote = `"${(store[iso]?.note || '').replace(/"/g, '""')}"`;
+        rows.push(`${iso},${tipo},${safeNote}`);
+      }
+      triggerDownload(new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' }), `smartworking_ferie_${viewYear}.csv`);
+      showToast('CSV esportato');
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      triggerDownload(new Blob([JSON.stringify(loadStore(), null, 2)], { type: 'application/json' }), 'smartworking_backup.json');
+      showToast('Backup JSON salvato');
+    });
+
+    document.getElementById('importJsonBtn').addEventListener('click', () => {
+      document.getElementById('jsonFileInput').click();
+    });
+
+    document.getElementById('jsonFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+            throw new Error('Formato non valido');
+          }
+          const normalized = {};
+          for (const [k, v] of Object.entries(parsed)) {
+            const norm = normalizeEntry(v);
+            if (norm) normalized[k] = norm;
+          }
+          saveStore(normalized);
+          render();
+          showToast('Backup ripristinato');
+        } catch {
+          showToast('File JSON non valido', true);
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    render();
+  </script>
+</body>
+</html>
